@@ -1556,7 +1556,8 @@ const ChatViewComponent: React.ForwardRefRenderFunction<ChatViewRef, ChatViewPro
 		[t],
 	)
 
-	const shouldHideApproval = isYoloOn && isApprovalButton(primaryButtonText)
+	// Only hide approval buttons while streaming/not ready; if the backend stops to ask (e.g. protected file), show them.
+	const shouldHideApproval = isYoloOn && !enableButtons && isApprovalButton(primaryButtonText)
 	const visiblePrimaryButtonText =
 		shouldHideApproval || primaryButtonText === t("chat:startNewTask.title") ? undefined : primaryButtonText
 	const visibleSecondaryButtonText =
@@ -1586,9 +1587,6 @@ const ChatViewComponent: React.ForwardRefRenderFunction<ChatViewRef, ChatViewPro
 	}
 
 	const getPrimaryButtonClass = (text: string) => {
-		if (text === t("chat:startNewTask.title") || text === t("chat:resumeTask.title")) {
-			return "bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-500 hover:via-indigo-500 hover:to-cyan-400 text-white shadow-md shadow-blue-500/25 border border-blue-400/30"
-		}
 		if (
 			text === t("chat:approve.title") ||
 			text === t("chat:save.title") ||
@@ -1597,15 +1595,12 @@ const ChatViewComponent: React.ForwardRefRenderFunction<ChatViewRef, ChatViewPro
 			text === t("chat:list-batch.approve.title") ||
 			text === t("chat:edit-batch.approve.title")
 		) {
-			return "bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white shadow-md shadow-emerald-500/25 border border-emerald-400/30"
-		}
-		if (text === t("chat:runCommand.title") || text === t("chat:proceedWhileRunning.title")) {
-			return "bg-gradient-to-r from-indigo-600 to-violet-500 hover:from-indigo-500 hover:to-violet-400 text-white shadow-md shadow-indigo-500/25 border border-indigo-400/30"
+			return "bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-800/30"
 		}
 		if (text === t("chat:retry.title")) {
-			return "bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-500 hover:to-orange-400 text-white shadow-md shadow-amber-500/25 border border-amber-400/30"
+			return "bg-amber-700 hover:bg-amber-600 text-white border border-amber-800/30"
 		}
-		return "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-md shadow-blue-500/25 border border-blue-400/30"
+		return "bg-vscode-button-background hover:bg-vscode-button-hoverBackground text-vscode-button-foreground border border-transparent"
 	}
 
 	const getSecondaryButtonIcon = (text: string) => {
@@ -1634,9 +1629,9 @@ const ChatViewComponent: React.ForwardRefRenderFunction<ChatViewRef, ChatViewPro
 			text === t("chat:list-batch.deny.title") ||
 			text === t("chat:edit-batch.deny.title")
 		) {
-			return "bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 border border-rose-500/30 shadow-sm"
+			return "bg-vscode-button-secondaryBackground/50 hover:bg-vscode-errorForeground/10 text-vscode-errorForeground border border-vscode-panel-border hover:border-vscode-errorForeground/40"
 		}
-		return "bg-white/[0.06] hover:bg-white/10 text-slate-200 border border-white/10 shadow-sm"
+		return "bg-vscode-button-secondaryBackground hover:bg-vscode-button-secondaryBackground/80 text-vscode-button-secondaryForeground border border-vscode-panel-border"
 	}
 
 	useImperativeHandle(ref, () => ({
@@ -1759,7 +1754,7 @@ const ChatViewComponent: React.ForwardRefRenderFunction<ChatViewRef, ChatViewPro
 					<FileChangesPanel clineMessages={messages} />
 					{areButtonsVisible && (
 						<div
-							className={`flex h-9 items-center mb-1.5 px-[15px] gap-2 ${
+							className={`flex h-8 items-center mb-1.5 px-[15px] gap-2 ${
 								showScrollToBottom ? "opacity-100" : enableButtons ? "opacity-100" : "opacity-50"
 							}`}>
 							{showScrollToBottom ? (
@@ -1768,11 +1763,11 @@ const ChatViewComponent: React.ForwardRefRenderFunction<ChatViewRef, ChatViewPro
 										<button
 											type="button"
 											className={cn(
-												"flex items-center justify-center gap-1.5 rounded-xl text-xs font-medium h-8.5 px-3 bg-slate-900/80 hover:bg-slate-800/90 text-slate-200 border border-slate-700/50 shadow-md transition-all duration-200 cursor-pointer active:scale-[0.98]",
+												"flex items-center justify-center gap-1.5 rounded-lg text-xs font-medium h-8 px-3 bg-vscode-button-secondaryBackground hover:bg-vscode-list-hoverBackground text-vscode-button-secondaryForeground border border-vscode-panel-border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-vscode-focusBorder active:opacity-85",
 												hasLatestCheckpoint ? "flex-1" : "flex-[2]",
 											)}
 											onClick={handleScrollToBottomAndResetCheckpointCursor}>
-											<ArrowDown className="size-4 text-cyan-400" />
+											<ArrowDown className="size-3.5 text-vscode-descriptionForeground" />
 											<span className="text-xs">{t("chat:scrollToBottom")}</span>
 										</button>
 									</StandardTooltip>
@@ -1780,10 +1775,10 @@ const ChatViewComponent: React.ForwardRefRenderFunction<ChatViewRef, ChatViewPro
 										<StandardTooltip content={t("chat:scrollToLatestCheckpoint")}>
 											<button
 												type="button"
-												className="flex-1 flex items-center justify-center gap-1.5 rounded-xl text-xs font-medium h-8.5 px-3 bg-slate-900/80 hover:bg-slate-800/90 text-slate-200 border border-slate-700/50 shadow-md transition-all duration-200 cursor-pointer active:scale-[0.98]"
+												className="flex-1 flex items-center justify-center gap-1.5 rounded-lg text-xs font-medium h-8 px-3 bg-vscode-button-secondaryBackground hover:bg-vscode-list-hoverBackground text-vscode-button-secondaryForeground border border-vscode-panel-border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-vscode-focusBorder active:opacity-85"
 												onClick={handleScrollToLatestCheckpoint}
 												aria-label={t("chat:scrollToLatestCheckpoint")}>
-												<History className="size-4 text-indigo-400" />
+												<History className="size-3.5 text-vscode-descriptionForeground" />
 												<span className="text-xs">{t("chat:scrollToLatestCheckpoint")}</span>
 											</button>
 										</StandardTooltip>
@@ -1820,7 +1815,7 @@ const ChatViewComponent: React.ForwardRefRenderFunction<ChatViewRef, ChatViewPro
 												type="button"
 												disabled={!enableButtons}
 												className={cn(
-													"flex items-center justify-center gap-2 rounded-xl text-xs font-semibold h-9 px-4 transition-all duration-200 cursor-pointer select-none active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none",
+													"flex items-center justify-center gap-1.5 rounded-lg text-xs font-medium h-8 px-3.5 transition-colors duration-150 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-vscode-focusBorder active:opacity-85 disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none",
 													visibleSecondaryButtonText ? "flex-1" : "flex-[2]",
 													getPrimaryButtonClass(visiblePrimaryButtonText),
 												)}
@@ -1852,7 +1847,7 @@ const ChatViewComponent: React.ForwardRefRenderFunction<ChatViewRef, ChatViewPro
 												type="button"
 												disabled={!enableButtons}
 												className={cn(
-													"flex items-center justify-center gap-2 rounded-xl text-xs font-semibold h-9 px-4 transition-all duration-200 cursor-pointer select-none active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none flex-1",
+													"flex items-center justify-center gap-1.5 rounded-lg text-xs font-medium h-8 px-3.5 transition-colors duration-150 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-vscode-focusBorder active:opacity-85 disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none flex-1",
 													getSecondaryButtonClass(visibleSecondaryButtonText),
 												)}
 												onClick={() =>

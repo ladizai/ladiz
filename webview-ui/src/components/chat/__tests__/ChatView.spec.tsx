@@ -1244,3 +1244,71 @@ describe("ChatView - Context Condensing Indicator Tests", () => {
 		)
 	})
 })
+
+describe("ChatView - Protected File Approval with Auto-Approve On", () => {
+	beforeEach(() => {
+		vi.clearAllMocks()
+	})
+
+	it("shows Save and Reject buttons for non-partial protected file edit even when auto-approve is on", async () => {
+		const { getByRole, queryByRole } = renderChatView()
+
+		mockPostMessage({
+			autoApprovalEnabled: true,
+			alwaysAllowWrite: true,
+			alwaysAllowWriteProtected: false,
+			clineMessages: [
+				{
+					type: "say",
+					say: "task",
+					ts: Date.now() - 1000,
+					text: "Edit protected file",
+				},
+				{
+					type: "ask",
+					ask: "tool",
+					ts: Date.now(),
+					partial: true,
+					text: JSON.stringify({
+						tool: "editedExistingFile",
+						path: ".ladiz/commands/commit_crm.md",
+						isProtected: true,
+					}),
+				},
+			],
+		})
+
+		// While streaming (partial: true), approval buttons stay hidden
+		expect(queryByRole("button", { name: "chat:save.title" })).not.toBeInTheDocument()
+
+		mockPostMessage({
+			autoApprovalEnabled: true,
+			alwaysAllowWrite: true,
+			alwaysAllowWriteProtected: false,
+			clineMessages: [
+				{
+					type: "say",
+					say: "task",
+					ts: Date.now() - 1000,
+					text: "Edit protected file",
+				},
+				{
+					type: "ask",
+					ask: "tool",
+					ts: Date.now(),
+					partial: false,
+					text: JSON.stringify({
+						tool: "editedExistingFile",
+						path: ".ladiz/commands/commit_crm.md",
+						isProtected: true,
+					}),
+				},
+			],
+		})
+
+		await waitFor(() => {
+			expect(getByRole("button", { name: "chat:save.title" })).toBeEnabled()
+			expect(getByRole("button", { name: "chat:reject.title" })).toBeEnabled()
+		})
+	})
+})

@@ -1556,7 +1556,8 @@ const ChatViewComponent: React.ForwardRefRenderFunction<ChatViewRef, ChatViewPro
 		[t],
 	)
 
-	const shouldHideApproval = isYoloOn && isApprovalButton(primaryButtonText)
+	// Only hide approval buttons while streaming/not ready; if the backend stops to ask (e.g. protected file), show them.
+	const shouldHideApproval = isYoloOn && !enableButtons && isApprovalButton(primaryButtonText)
 	const visiblePrimaryButtonText =
 		shouldHideApproval || primaryButtonText === t("chat:startNewTask.title") ? undefined : primaryButtonText
 	const visibleSecondaryButtonText =
